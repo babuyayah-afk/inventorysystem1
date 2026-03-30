@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>ABC Inventory | Smart Authentication Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #60a5fa;
+            --secondary: #7c3aed;
+            --accent: #ec489a;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light: #f9fafb;
+            --border: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            --radius: 1.5rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* animated gradient orbs */
+        body::before {
+            content: '';
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 40%, rgba(37,99,235,0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 70%, rgba(124,58,237,0.15) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* glass container */
+        .auth-wrapper {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .auth-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35);
+            transition: all 0.3s ease;
+        }
+
+        /* left brand panel */
+        .brand-panel {
+            background: linear-gradient(135deg, #0f2b5e 0%, #1e3a8a 50%, #2563eb 100%);
+            padding: 48px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-panel::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" opacity="0.08"><path fill="white" d="M45,85 L75,85 L75,115 L45,115 Z M95,55 L125,55 L125,85 L95,85 Z M145,95 L175,95 L175,125 L145,125 Z M25,125 L55,125 L55,155 L25,155 Z"/><circle cx="160" cy="40" r="12"/><circle cx="30" cy="170" r="12"/></svg>') repeat;
+            background-size: 40px;
+            pointer-events: none;
+        }
+
+        .brand-logo {
+            position: relative;
+            z-index: 2;
+            margin-bottom: 32px;
+        }
+
+        .brand-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            backdrop-filter: blur(8px);
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .brand-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -0.02em;
+            margin-bottom: 16px;
+        }
+
+        .brand-tagline {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.85);
+            margin-bottom: 40px;
+            line-height: 1.5;
+        }
+
+        .feature-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: white;
+        }
+
+        .feature-icon {
+            width: 44px;
+            height: 44px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .feature-text {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        /* form side */
+        .form-panel {
+            background: white;
+            padding: 48px 44px;
+            overflow-y: auto;
+            max-height: 90vh;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .form-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        /* tabs */
+        .auth-tabs {
+            display: flex;
+            gap: 12px;
+            background: #f1f5f9;
+            padding: 6px;
+            border-radius: 60px;
+            margin-bottom: 28px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px 0;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #5b6e8c;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* forms */
+        .auth-panel {
+            display: none;
+            animation: fadeSlide 0.3s ease;
+        }
+
+        .auth-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #334155;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .input-icon-wrapper {
+            position: relative;
+        }
+
+        .input-icon-wrapper i:first-child {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 1rem;
+            pointer-events: none;
+        }
+
+        .input-icon-wrapper input, .input-icon-wrapper select {
+            width: 100%;
+            padding: 14px 16px 14px 44px;
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            background: white;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .input-icon-wrapper input:focus, .input-icon-wrapper select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+
+        .toggle-eye {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #94a3b8;
+            z-index: 3;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(105deg, var(--primary), var(--secondary));
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+            margin-top: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px -10px rgba(37,99,235,0.4);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 28px 0;
+            color: #94a3b8;
+            font-size: 0.8rem;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .divider span {
+            margin: 0 12px;
+        }
+
+        .social-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .social-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 30px;
+            background: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .social-btn:hover {
+            background: #f8fafc;
+            border-color: var(--primary);
+        }
+
+        /* OTP section */
+        .otp-section {
+            margin-top: 24px;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 28px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .otp-inputs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .otp-digit {
+            width: 50px;
+            height: 55px;
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: 700;
+            border: 2px solid var(--border);
+            border-radius: 18px;
+            background: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            padding: 10px;
+            border-radius: 40px;
+            color: var(--primary);
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .timer-text {
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 12px;
+            color: var(--gray);
+        }
+
+        .location-badge {
+            font-size: 0.7rem;
+            background: #eef2ff;
+            padding: 6px 12px;
+            border-radius: 40px;
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .terms {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 28px;
+            color: #6c757d;
+        }
+
+        .terms a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* toast */
+        .toast-notify {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1e293b;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* responsive */
+        @media (max-width: 880px) {
+            .auth-grid {
+                grid-template-columns: 1fr;
+            }
+            .brand-panel {
+                text-align: center;
+                padding: 32px 24px;
+            }
+            .feature-grid {
+                align-items: center;
+            }
+            .form-panel {
+                padding: 32px 24px;
+                max-height: 70vh;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .otp-digit {
+                width: 42px;
+                height: 48px;
+                font-size: 1.3rem;
+            }
+            .social-row {
+                flex-wrap: wrap;
+            }
+            .social-btn {
+                flex-basis: calc(50% - 6px);
+            }
+        }
+
+        .glow-text {
+            color: var(--accent);
+        }
+        .success-msg { color: var(--success); font-size: 0.75rem; margin-top: 5px; display: none;}
+        .error-msg { color: var(--danger); font-size: 0.75rem; margin-top: 5px; display: none;}
+    </style>
+</head>
+<body>
+<div class="auth-wrapper">
+    <div class="auth-grid">
+        <!-- LEFT BRAND -->
+        <div class="brand-panel">
+            <div class="brand-logo">
+                <div class="brand-icon"><i class="fas fa-boxes"></i></div>
+                <div class="brand-title">ABC inventory</div>
+                <div class="brand-tagline">Smart Stock · Beautiful Experience</div>
+            </div>
+            <div class="feature-grid">
+                <div class="feature"><div class="feature-icon"><i class="fas fa-chart-line"></i></div><div class="feature-text">Real-time inventory analytics</div></div>
+                <div class="feature"><div class="feature-icon"><i class="fas fa-mobile-alt"></i></div><div class="feature-text">OTP secured authentication</div></div>
+                <div class="feature"><div class="feature-icon"><i class="fas fa-cloud-upload-alt"></i></div><div class="feature-text">Cloud sync & Firebase ready</div></div>
+                <div class="feature"><div class="feature-icon"><i class="fas fa-shield-alt"></i></div><div class="feature-text">Enterprise-grade security</div></div>
+            </div>
+            <div class="location-badge" style="background: rgba(255,255,255,0.2); color:white; margin-top: 40px;" id="locationStatus"><i class="fas fa-map-marker-alt"></i> <span>Detecting location...</span></div>
+        </div>
+
+        <!-- RIGHT FORM -->
+        <div class="form-panel">
+            <div class="form-header">
+                <h2>Access Dashboard</h2>
+                <p style="font-size:0.85rem; color:var(--gray)">Welcome back or create new account</p>
+            </div>
+            <div class="auth-tabs">
+                <button class="tab-btn active" data-tab="signin">Sign In</button>
+                <button class="tab-btn" data-tab="register">Register</button>
+            </div>
+
+            <!-- SIGN IN PANEL -->
+            <div id="signinPanel" class="auth-panel active">
+                <form id="signinFormElement">
+                    <div class="input-group">
+                        <label>Email</label>
+                        <div class="input-icon-wrapper"><i class="fas fa-envelope"></i><input type="email" id="signinEmail" placeholder="hello@abc.com" required></div>
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <div class="input-icon-wrapper"><i class="fas fa-lock"></i><input type="password" id="signinPassword" placeholder="••••••••" required><span class="toggle-eye" onclick="togglePass('signinPassword', this)"><i class="fas fa-eye"></i></span></div>
+                    </div>
+                    <button type="submit" class="btn-primary"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+                </form>
+                <div class="divider"><span>or continue with</span></div>
+                <div class="social-row">
+                    <div class="social-btn" onclick="handleSocial('google')"><i class="fab fa-google"></i> Google</div>
+                    <div class="social-btn" onclick="handleSocial('microsoft')"><i class="fab fa-microsoft"></i> Microsoft</div>
+                </div>
+                <!-- OTP simulation for signin extra verification -->
+                <div class="otp-section" id="signinOtpBlock">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;"><i class="fas fa-phone-alt" style="color:var(--primary)"></i><strong>Phone verification (optional)</strong></div>
+                    <div class="input-icon-wrapper"><i class="fas fa-phone"></i><input type="tel" id="signinPhone" placeholder="+254 712 345678" value="+254"></div>
+                    <button type="button" class="btn-outline" id="sendSigninOtpBtn" style="margin-top:12px;"><i class="fas fa-paper-plane"></i> Send OTP</button>
+                    <div id="signinOtpInputs" class="otp-inputs" style="display:none; margin-top:15px;"></div>
+                    <div class="timer-text" id="signinTimer"></div>
+                    <div id="signinOtpMsg" class="success-msg"></div>
+                </div>
+            </div>
+
+            <!-- REGISTER PANEL -->
+            <div id="registerPanel" class="auth-panel">
+                <form id="registerFormElement">
+                    <div class="input-group"><label>Full Name</label><div class="input-icon-wrapper"><i class="fas fa-user"></i><input type="text" id="regName" placeholder="Jane Mwangi" required></div></div>
+                    <div class="input-group"><label>Email</label><div class="input-icon-wrapper"><i class="fas fa-envelope"></i><input type="email" id="regEmail" placeholder="jane@abc.com" required></div></div>
+                    <div class="input-group"><label>Phone</label><div class="input-icon-wrapper"><i class="fas fa-phone-alt"></i><input type="tel" id="regPhone" placeholder="+254712345678" value="+254" required></div></div>
+<div class="input-group"><label>Department (optional)</label><div class="input-icon-wrapper"><i class="fas fa-building"></i><select id="regDepartment"><option value="">Select Department</option><option>IT</option><option>HR</option><option>Finance</option><option>Marketing</option><option>Operations</option></select></div></div>                    <div class="input-group"><label>Password</label><div class="input-icon-wrapper"><i class="fas fa-lock"></i><input type="password" id="regPassword" placeholder="minimum 6 characters" required><span class="toggle-eye" onclick="togglePass('regPassword', this)"><i class="fas fa-eye"></i></span></div></div>
+                    <div class="input-group"><label>Confirm Password</label><div class="input-icon-wrapper"><i class="fas fa-check-circle"></i><input type="password" id="regConfirmPass" placeholder="repeat password" required><span class="toggle-eye" onclick="togglePass('regConfirmPass', this)"><i class="fas fa-eye"></i></span></div></div>
+                    <button type="submit" class="btn-primary"><i class="fas fa-user-plus"></i> Create Account</button>
+                </form>
+                <div class="divider"><span>or sign up with</span></div>
+                <div class="social-row">
+                    <div class="social-btn" onclick="handleSocial('google')"><i class="fab fa-google"></i> Google</div>
+                    <div class="social-btn" onclick="handleSocial('microsoft')"><i class="fab fa-microsoft"></i> Microsoft</div>
+                </div>
+                <div class="otp-section" id="registerOtpBlock">
+                    <div><i class="fas fa-shield-alt"></i> <strong>Verify phone for extra security</strong></div>
+                    <button type="button" class="btn-outline" id="sendRegOtpBtn" style="margin-top:12px;"><i class="fas fa-paper-plane"></i> Send Verification Code</button>
+                    <div id="regOtpInputs" class="otp-inputs" style="display:none;"></div>
+                    <div id="regTimer" class="timer-text"></div>
+                    <div id="regOtpMsg" class="success-msg"></div>
+                </div>
+            </div>
+            <div class="terms">By continuing, you agree to <a href="#">Terms</a> & <a href="#">Privacy</a>.</div>
+        </div>
+    </div>
+</div>
+<div id="toastRoot"></div>
+
+<script type="module">
+    // Import Firebase SDKs (using newer version 12.11.0)
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+    // NEW Firebase config for your inventory system
+    const firebaseConfig = {
+        apiKey: "AIzaSyBFd--yRf50TNASo0RMQGKU1-toVxIdMR0",
+        authDomain: "abc-technologies-ict-inventory.firebaseapp.com",
+        projectId: "abc-technologies-ict-inventory",
+        storageBucket: "abc-technologies-ict-inventory.firebasestorage.app",
+        messagingSenderId: "1084679914399",
+        appId: "1:1084679914399:web:967609dd526581109673aa"
+    };
+    
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    
+    window.auth = auth;
+    window.db = db;
+
+    // Helper toast
+    function showToast(message, type = "success") {
+        const toastDiv = document.getElementById('toastRoot');
+        toastDiv.innerHTML = `<div class="toast-notify"><i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle'}"></i> ${message}</div>`;
+        setTimeout(() => toastDiv.innerHTML = '', 3000);
+    }
+
+    // LOCATION
+    function getLocation() {
+        const locSpan = document.querySelector('#locationStatus span');
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+                const { latitude, longitude } = pos.coords;
+                let country = (latitude > -5 && latitude < 5 && longitude > 30 && longitude < 42) ? "Kenya" : "International";
+                locSpan.innerHTML = `${country} (${latitude.toFixed(2)}, ${longitude.toFixed(2)}) <i class="fas fa-check-circle" style="color:#10b981"></i>`;
+                const phoneFields = ['signinPhone', 'regPhone'];
+                if(country === 'Kenya') phoneFields.forEach(id => { if(document.getElementById(id)) document.getElementById(id).value = '+254'; });
+            }, () => { locSpan.innerHTML = "Location blocked · using default"; });
+        } else { locSpan.innerHTML = "Geo not supported"; }
+    }
+    getLocation();
+
+    // toggle pass
+    window.togglePass = (id, el) => {
+        const inp = document.getElementById(id);
+        const icon = el.querySelector('i');
+        if (inp.type === 'password') { inp.type = 'text'; icon.classList.replace('fa-eye', 'fa-eye-slash'); }
+        else { inp.type = 'password'; icon.classList.replace('fa-eye-slash', 'fa-eye'); }
+    };
+
+    // OTP simulation (functional demo)
+    let signinOtpCode = null, regOtpCode = null;
+    function generateOtp() { return Math.floor(100000 + Math.random() * 900000).toString(); }
+
+    window.sendOtpFlow = (mode) => {
+        const phoneInput = document.getElementById(mode === 'signin' ? 'signinPhone' : 'regPhone');
+        const phone = phoneInput?.value;
+        if(!phone || phone.length < 9) { showToast("Enter valid phone number", false); return; }
+        const otp = generateOtp();
+        if(mode === 'signin') signinOtpCode = otp;
+        else regOtpCode = otp;
+        // show OTP inputs
+        const inputsDiv = document.getElementById(`${mode}OtpInputs`);
+        const timerDiv = document.getElementById(`${mode}Timer`);
+        inputsDiv.style.display = 'flex';
+        inputsDiv.innerHTML = '';
+        for(let i=0;i<6;i++) {
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.maxLength = 1;
+            inp.classList.add('otp-digit');
+            inp.dataset.index = i;
+            inp.addEventListener('input', (e) => {
+                if(e.target.value.length===1) {
+                    const next = inputsDiv.children[i+1];
+                    if(next) next.focus();
+                }
+                // auto verify when all filled
+                const all = [...inputsDiv.children].every(ch => ch.value.length===1);
+                if(all) verifyOtpCode(mode);
+            });
+            inputsDiv.appendChild(inp);
+        }
+        let timeLeft = 60;
+        timerDiv.innerHTML = `OTP sent to ${phone.slice(0,6)}*** | Expires in ${timeLeft}s`;
+        const interval = setInterval(() => { timeLeft--; timerDiv.innerHTML = `Resend in ${timeLeft}s`; if(timeLeft<=0) { clearInterval(interval); timerDiv.innerHTML = 'OTP expired. Request new.'; signinOtpCode=null; } }, 1000);
+        showToast(`📱 Demo OTP: ${otp} (simulated)`, "info");
+    };
+    window.verifyOtpCode = (mode) => {
+        const inputsDiv = document.getElementById(`${mode}OtpInputs`);
+        const entered = [...inputsDiv.children].map(ch => ch.value).join('');
+        const correct = mode === 'signin' ? signinOtpCode : regOtpCode;
+        if(entered.length===6 && entered === correct) {
+            document.getElementById(`${mode}OtpMsg`).innerHTML = '<i class="fas fa-check-circle"></i> Phone verified successfully!';
+            document.getElementById(`${mode}OtpMsg`).style.display = 'block';
+            showToast("Phone verified ✓", true);
+            if(mode === 'register') window.phoneVerifiedReg = true;
+            else window.phoneVerifiedSign = true;
+        } else if(entered.length===6) {
+            showToast("Invalid OTP code", false);
+        }
+    };
+    document.getElementById('sendSigninOtpBtn')?.addEventListener('click', () => sendOtpFlow('signin'));
+    document.getElementById('sendRegOtpBtn')?.addEventListener('click', () => sendOtpFlow('register'));
+
+    // SIGN IN with Firebase
+    document.getElementById('signinFormElement')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('signinEmail').value;
+        const password = document.getElementById('signinPassword').value;
+        try {
+            const cred = await signInWithEmailAndPassword(auth, email, password);
+            const userDoc = await getDoc(doc(db, "users", cred.user.uid));
+            const name = userDoc.exists() ? userDoc.data().name : email.split('@')[0];
+            localStorage.setItem('abc_inventory_user', JSON.stringify({uid: cred.user.uid, email, name}));
+            showToast(`Welcome back, ${name}! Redirecting...`, true);
+            setTimeout(() => { window.location.href = 'home.html'; }, 1300);
+        } catch(err) {
+            let msg = err.code === 'auth/user-not-found' ? 'User not found' : 'Invalid credentials';
+            showToast(msg, false);
+            document.getElementById('signinPassword').value = '';
+        }
+    });
+
+    // REGISTER
+    document.getElementById('registerFormElement')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('regName').value;
+        const email = document.getElementById('regEmail').value;
+        const phone = document.getElementById('regPhone').value;
+        const password = document.getElementById('regPassword').value;
+        const confirm = document.getElementById('regConfirmPass').value;
+const department = document.getElementById('regDepartment').value;        if(password !== confirm) { showToast("Passwords do not match", false); return; }
+        if(password.length < 6) { showToast("Password must be 6+ chars", false); return; }
+        try {
+            const userCred = await createUserWithEmailAndPassword(auth, email, password);
+// In the register function, modify the Firestore save:
+await setDoc(doc(db, "users", userCred.user.uid), { 
+    name, 
+    email, 
+    phone, 
+    department,
+    role: 'user',  // Default role for new registrations
+    createdAt: serverTimestamp(), 
+    uid: userCred.user.uid
+});          
+localStorage.setItem('abc_inventory_user', JSON.stringify({uid: userCred.user.uid, email, name, phone}));
+            showToast(`✨ Welcome ${name}! Account created.`, true);
+            setTimeout(() => { window.location.href = 'home.html'; }, 1300);
+        } catch(err) {
+            if(err.code === 'auth/email-already-in-use') showToast("Email already registered", false);
+            else showToast(err.message, false);
+        }
+    });
+
+    // Social login
+    window.handleSocial = async (provider) => {
+        let authProvider = new GoogleAuthProvider();
+        if(provider === 'microsoft') { showToast("Microsoft OAuth will use Google demo, but profile saved.", false); }
+        try {
+            const result = await signInWithPopup(auth, authProvider);
+            const user = result.user;
+            const userRef = doc(db, "users", user.uid);
+            const snap = await getDoc(userRef);
+            if(!snap.exists()) {
+                await setDoc(userRef, { name: user.displayName || user.email.split('@')[0], email: user.email, createdAt: serverTimestamp(), uid: user.uid, role: 'user' });
+            }
+            localStorage.setItem('abc_inventory_user', JSON.stringify({uid: user.uid, email: user.email, name: user.displayName}));
+            showToast(`Signed in with ${provider}`, true);
+            setTimeout(() => window.location.href = 'home.html', 1200);
+        } catch(e) { showToast(e.message, false); }
+    };
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const tabId = btn.getAttribute('data-tab');
+            document.getElementById('signinPanel').classList.toggle('active', tabId === 'signin');
+            document.getElementById('registerPanel').classList.toggle('active', tabId === 'register');
+        });
+    });
+
+    // auto init fix: ensure otp fields are ready
+    console.log("ABC Inventory Auth Ready — Fully functional Firebase & OTP simulation");
+</script>
+</body>
+</html>

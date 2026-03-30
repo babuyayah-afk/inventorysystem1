@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asset Assignments | ABC Inventory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --border: #e5e7eb;
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+            color: var(--dark);
+        }
+
+        .assignments-page {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 40px;
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .page-title h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .page-title p {
+            color: var(--gray);
+            margin-top: 4px;
+            font-size: 0.9rem;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            box-shadow: var(--shadow);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .logout-icon {
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        /* Summary Cards */
+        .assignments-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .summary-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .summary-icon.blue { background: linear-gradient(135deg, #3b82f6, #1e40af); }
+        .summary-icon.green { background: linear-gradient(135deg, #10b981, #059669); }
+        .summary-icon.orange { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .summary-icon.red { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+        .summary-details {
+            flex: 1;
+        }
+
+        .summary-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+            display: block;
+        }
+
+        .summary-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        /* Assignments Section */
+        .assignments-section {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .section-header h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .assign-btn, .filter-btn, .export-btn {
+            padding: 10px 20px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .assign-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .assign-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .filter-btn, .export-btn {
+            background: #f1f5f9;
+            color: var(--dark);
+        }
+
+        .filter-btn:hover, .export-btn:hover {
+            background: #e2e8f0;
+        }
+
+        /* Search */
+        .search-bar {
+            margin-bottom: 24px;
+        }
+
+        .search-input-wrapper {
+            display: flex;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 12px 20px;
+            border-radius: 50px;
+            max-width: 400px;
+        }
+
+        .search-input-wrapper i {
+            color: var(--gray);
+            margin-right: 12px;
+        }
+
+        .search-input-wrapper input {
+            background: transparent;
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 0.9rem;
+        }
+
+        /* Status Tabs */
+        .status-tabs {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            padding: 8px 20px;
+            border: none;
+            background: #f1f5f9;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Table */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .assignments-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .assignments-table th,
+        .assignments-table td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .assignments-table th {
+            font-weight: 600;
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-active { background: #d1fae5; color: #065f46; }
+        .status-overdue { background: #fee2e2; color: #991b1b; }
+        .status-returned { background: #e0e7ff; color: #3730a3; }
+
+        .action-icons button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin: 0 4px;
+            font-size: 1rem;
+            padding: 6px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .return-btn { color: var(--success); }
+        .extend-btn { color: var(--warning); }
+        .return-btn:hover { background: #d1fae5; }
+        .extend-btn:hover { background: #fed7aa; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 550px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .required {
+            color: var(--danger);
+        }
+
+        .cancel-btn {
+            padding: 10px 20px;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+
+        .save-btn {
+            padding: 10px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+
+        .asset-preview {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow-lg);
+            border-left: 4px solid;
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.info { border-left-color: var(--primary); }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .page-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: var(--gray);
+        }
+
+        @media (max-width: 768px) {
+            .assignments-page { padding: 16px; }
+            .form-row { grid-template-columns: 1fr; }
+            .page-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="assignments-page">
+        <div class="page-header">
+            <div class="header-left">
+                <a href="home.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+                <div class="page-title">
+                    <h1><i class="fas fa-laptop"></i> Asset Assignments</h1>
+                    <p>Track and manage asset assignments to employees</p>
+                </div>
+            </div>
+            <div class="user-badge">
+                <div class="user-avatar"><i class="fas fa-user"></i></div>
+                <span id="userName">Loading...</span>
+                <i class="fas fa-sign-out-alt logout-icon" id="logoutBtn"></i>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="assignments-summary">
+            <div class="summary-card"><div class="summary-icon blue"><i class="fas fa-exchange-alt"></i></div><div class="summary-details"><span class="summary-label">Total Assignments</span><span class="summary-value" id="totalAssignments">0</span></div></div>
+            <div class="summary-card"><div class="summary-icon green"><i class="fas fa-check-circle"></i></div><div class="summary-details"><span class="summary-label">Active</span><span class="summary-value" id="activeAssignments">0</span></div></div>
+            <div class="summary-card"><div class="summary-icon red"><i class="fas fa-exclamation-triangle"></i></div><div class="summary-details"><span class="summary-label">Overdue</span><span class="summary-value" id="overdueAssignments">0</span></div></div>
+            <div class="summary-card"><div class="summary-icon orange"><i class="fas fa-history"></i></div><div class="summary-details"><span class="summary-label">Returned</span><span class="summary-value" id="returnedAssignments">0</span></div></div>
+        </div>
+
+        <!-- Assignments Section -->
+        <div class="assignments-section">
+            <div class="section-header">
+                <h2><i class="fas fa-list"></i> All Assignments</h2>
+                <div class="header-actions">
+                    <button class="filter-btn" onclick="openFilterModal()"><i class="fas fa-filter"></i> Filter</button>
+                    <button class="export-btn" onclick="exportAssignments()"><i class="fas fa-download"></i> Export</button>
+                    <button class="assign-btn" onclick="openAssignModal()"><i class="fas fa-plus"></i> New Assignment</button>
+                </div>
+            </div>
+
+            <div class="search-bar">
+                <div class="search-input-wrapper"><i class="fas fa-search"></i><input type="text" placeholder="Search by asset or employee..." id="searchInput"></div>
+            </div>
+
+            <div class="status-tabs" id="statusTabs">
+                <button class="tab-btn active" data-status="all">All</button>
+                <button class="tab-btn" data-status="active">Active</button>
+                <button class="tab-btn" data-status="overdue">Overdue</button>
+                <button class="tab-btn" data-status="returned">Returned</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="assignments-table">
+                    <thead><tr><th>Asset</th><th>Asset Tag</th><th>Assigned To</th><th>Department</th><th>Assigned Date</th><th>Return Date</th><th>Status</th><th>Actions</th></thead>
+                    <tbody id="assignmentsTableBody"><tr><td colspan="8" style="text-align:center;padding:40px;">Loading assignments...</td></tr></tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+
+    <!-- Assign Modal -->
+    <div class="modal" id="assignModal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>New Asset Assignment</h2><button class="close-modal" onclick="closeModal('assignModal')">&times;</button></div>
+            <div class="modal-body">
+                <form id="assignForm">
+                    <div class="form-group"><label>Select Asset <span class="required">*</span></label><select id="assetSelect" required><option value="">Choose available asset...</option></select><div id="assetPreview" class="asset-preview" style="display:none;"></div></div>
+                    <div class="form-group"><label>Select Employee <span class="required">*</span></label><select id="employeeSelect" required><option value="">Choose employee...</option></select></div>
+                    <div class="form-row"><div class="form-group"><label>Assigned Date <span class="required">*</span></label><input type="date" id="assignedDate" required></div><div class="form-group"><label>Expected Return Date</label><input type="date" id="expectedReturnDate"></div></div>
+                    <div class="form-group"><label>Notes</label><textarea id="assignmentNotes" rows="2" placeholder="Additional notes about this assignment"></textarea></div>
+                </form>
+            </div>
+            <div class="modal-footer"><button class="cancel-btn" onclick="closeModal('assignModal')">Cancel</button><button class="save-btn" onclick="createAssignment()">Create Assignment</button></div>
+        </div>
+    </div>
+
+    <!-- Return Modal -->
+    <div class="modal" id="returnModal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>Process Return</h2><button class="close-modal" onclick="closeModal('returnModal')">&times;</button></div>
+            <div class="modal-body">
+                <form id="returnForm"><input type="hidden" id="returnAssignmentId">
+                    <div class="form-group"><label>Return Date <span class="required">*</span></label><input type="date" id="returnDate" required></div>
+                    <div class="form-group"><label>Condition upon Return</label><select id="returnCondition"><option value="good">Good</option><option value="fair">Fair</option><option value="damaged">Damaged</option></select></div>
+                    <div class="form-group"><label>Return Notes</label><textarea id="returnNotes" rows="2"></textarea></div>
+                </form>
+            </div>
+            <div class="modal-footer"><button class="cancel-btn" onclick="closeModal('returnModal')">Cancel</button><button class="save-btn" onclick="processReturn()">Process Return</button></div>
+        </div>
+    </div>
+
+    <!-- Extend Modal -->
+    <div class="modal" id="extendModal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>Extend Assignment</h2><button class="close-modal" onclick="closeModal('extendModal')">&times;</button></div>
+            <div class="modal-body">
+                <form id="extendForm"><input type="hidden" id="extendAssignmentId">
+                    <div class="form-group"><label>Current Return Date</label><input type="text" id="currentReturnDate" readonly style="background:#f1f5f9;"></div>
+                    <div class="form-group"><label>New Return Date <span class="required">*</span></label><input type="date" id="newReturnDate" required></div>
+                    <div class="form-group"><label>Reason for Extension</label><textarea id="extendReason" rows="2"></textarea></div>
+                </form>
+            </div>
+            <div class="modal-footer"><button class="cancel-btn" onclick="closeModal('extendModal')">Cancel</button><button class="save-btn" onclick="extendAssignment()">Extend</button></div>
+        </div>
+    </div>
+
+    <!-- Filter Modal -->
+    <div class="modal" id="filterModal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>Filter Assignments</h2><button class="close-modal" onclick="closeModal('filterModal')">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>Status</label><select id="filterStatus"><option value="">All</option><option value="active">Active</option><option value="overdue">Overdue</option><option value="returned">Returned</option></select></div>
+                <div class="form-group"><label>Department</label><select id="filterDepartment"><option value="">All Departments</option></select></div>
+            </div>
+            <div class="modal-footer"><button class="cancel-btn" onclick="clearFilters()">Clear</button><button class="save-btn" onclick="applyFilters()">Apply</button></div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="loading-overlay" id="loadingOverlay" style="display:none;"><div class="spinner"></div></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+        const firebaseConfig = {
+            apiKey: "AIzaSyBFd--yRf50TNASo0RMQGKU1-toVxIdMR0",
+            authDomain: "abc-technologies-ict-inventory.firebaseapp.com",
+            projectId: "abc-technologies-ict-inventory",
+            storageBucket: "abc-technologies-ict-inventory.firebasestorage.app",
+            messagingSenderId: "1084679914399",
+            appId: "1:1084679914399:web:967609dd526581109673aa"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let allAssignments = [], filteredAssignments = [], allAssets = [], allEmployees = [];
+        let currentStatus = 'all', currentFilters = { status: '', department: '' };
+        let currentPage = 1, itemsPerPage = 10;
+
+        function showToast(msg, type='success') { const c=document.getElementById('toastContainer'); const t=document.createElement('div'); t.className=`toast ${type}`; t.innerHTML=`<i class="fas ${type==='success'?'fa-check-circle':'fa-exclamation-circle'}"></i><span>${msg}</span>`; c.appendChild(t); setTimeout(()=>t.remove(),3000); }
+        function showLoading(show) { document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none'; }
+
+        async function loadData() {
+            showLoading(true);
+            try {
+                const [assignmentsSnap, assetsSnap, employeesSnap] = await Promise.all([
+                    getDocs(collection(db, "assignments")),
+                    getDocs(collection(db, "inventory")),
+                    getDocs(collection(db, "users"))
+                ]);
+                allAssignments = []; assignmentsSnap.forEach(doc => allAssignments.push({ id: doc.id, ...doc.data() }));
+                allAssets = []; assetsSnap.forEach(doc => allAssets.push({ id: doc.id, ...doc.data() }));
+                allEmployees = []; employeesSnap.forEach(doc => allEmployees.push({ id: doc.id, ...doc.data(), name: doc.data().name || doc.data().email?.split('@')[0] }));
+                
+                updateSummary();
+                applyFiltersAndRender();
+                populateSelects();
+            } catch(e) { console.error(e); showToast('Error loading data', 'error'); } finally { showLoading(false); }
+        }
+
+        function updateSummary() {
+            const active = allAssignments.filter(a => a.status === 'active').length;
+            const overdue = allAssignments.filter(a => a.status === 'overdue').length;
+            const returned = allAssignments.filter(a => a.status === 'returned').length;
+            document.getElementById('totalAssignments').textContent = allAssignments.length;
+            document.getElementById('activeAssignments').textContent = active;
+            document.getElementById('overdueAssignments').textContent = overdue;
+            document.getElementById('returnedAssignments').textContent = returned;
+        }
+
+        function getAssetName(assetId) { const a = allAssets.find(a => a.id === assetId); return a ? `${a.assetTag || 'N/A'} - ${a.model || ''}` : assetId; }
+        function getEmployeeName(empId) { const e = allEmployees.find(e => e.id === empId); return e ? e.name || e.email : empId; }
+        function getEmployeeDept(empId) { const e = allEmployees.find(e => e.id === empId); return e?.department || '-'; }
+
+        function applyFiltersAndRender() {
+            let filtered = [...allAssignments];
+            if(currentStatus !== 'all') filtered = filtered.filter(a => a.status === currentStatus);
+            if(currentFilters.status) filtered = filtered.filter(a => a.status === currentFilters.status);
+            if(currentFilters.department) filtered = filtered.filter(a => getEmployeeDept(a.employeeId) === currentFilters.department);
+            filteredAssignments = filtered;
+            renderTable();
+            renderPagination();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('assignmentsTableBody');
+            const start = (currentPage-1)*itemsPerPage;
+            const pageItems = filteredAssignments.slice(start, start+itemsPerPage);
+            if(pageItems.length===0) { tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:40px;">No assignments found</td></tr>'; return; }
+            tbody.innerHTML = pageItems.map(a => {
+                const isOverdue = a.status === 'active' && a.expectedReturnDate && new Date(a.expectedReturnDate) < new Date();
+                const displayStatus = isOverdue ? 'overdue' : a.status;
+                return `<tr>
+                    <td>${getAssetName(a.assetId)}</td>
+                    <td>${a.assetTag || '-'}</td>
+                    <td>${getEmployeeName(a.employeeId)}</td>
+                    <td>${getEmployeeDept(a.employeeId)}</td>
+                    <td>${a.assignedDate || '-'}</td>
+                    <td>${a.expectedReturnDate || '-'}</td>
+                    <td><span class="status-badge status-${displayStatus}">${displayStatus === 'overdue' ? 'Overdue' : displayStatus}</span></td>
+                    <td class="action-icons">${a.status !== 'returned' ? `<button class="return-btn" onclick="returnAssignment('${a.id}')"><i class="fas fa-undo"></i></button><button class="extend-btn" onclick="extendAssignment('${a.id}')"><i class="fas fa-calendar-plus"></i></button>` : ''}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredAssignments.length/itemsPerPage);
+            const pagination = document.getElementById('pagination');
+            if(totalPages<=1) { pagination.innerHTML=''; return; }
+            let html='';
+            for(let i=1;i<=totalPages;i++) html+=`<button class="page-btn ${i===currentPage?'active':''}" onclick="goToPage(${i})">${i}</button>`;
+            pagination.innerHTML=html;
+        }
+
+        window.goToPage = (page) => { currentPage=page; renderTable(); renderPagination(); };
+        window.filterByStatus = (status) => { currentStatus=status; document.querySelectorAll('.tab-btn').forEach(btn=>btn.classList.remove('active')); document.querySelector(`[data-status="${status}"]`).classList.add('active'); currentPage=1; applyFiltersAndRender(); };
+
+        function populateSelects() {
+            const assetSelect = document.getElementById('assetSelect');
+            const employeeSelect = document.getElementById('employeeSelect');
+            const deptFilter = document.getElementById('filterDepartment');
+            const availableAssets = allAssets.filter(a => a.status === 'available');
+            assetSelect.innerHTML = '<option value="">Choose available asset...</option>' + availableAssets.map(a => `<option value="${a.id}" data-asset-tag="${a.assetTag}" data-model="${a.model}">${a.assetTag} - ${a.model}</option>`).join('');
+            employeeSelect.innerHTML = '<option value="">Choose employee...</option>' + allEmployees.map(e => `<option value="${e.id}" data-dept="${e.department || ''}">${e.name || e.email}</option>`).join('');
+            const depts = [...new Set(allEmployees.map(e => e.department).filter(d => d))];
+            deptFilter.innerHTML = '<option value="">All Departments</option>' + depts.map(d => `<option value="${d}">${d}</option>`).join('');
+        }
+
+        window.openAssignModal = () => { document.getElementById('assignForm').reset(); document.getElementById('assignedDate').valueAsDate = new Date(); openModal('assignModal'); };
+        window.createAssignment = async () => {
+            const assetId = document.getElementById('assetSelect').value;
+            const employeeId = document.getElementById('employeeSelect').value;
+            const assignedDate = document.getElementById('assignedDate').value;
+            const expectedReturnDate = document.getElementById('expectedReturnDate').value;
+            if(!assetId || !employeeId || !assignedDate) { showToast('Please fill required fields', 'error'); return; }
+            const asset = allAssets.find(a => a.id === assetId);
+            showLoading(true);
+            try {
+                await addDoc(collection(db, "assignments"), { assetId, assetTag: asset?.assetTag, employeeId, assignedDate, expectedReturnDate, status: 'active', createdAt: new Date().toISOString() });
+                await updateDoc(doc(db, "inventory", assetId), { status: 'assigned', assignedTo: employeeId });
+                showToast('Assignment created successfully', 'success');
+                closeModal('assignModal');
+                await loadData();
+            } catch(e) { showToast('Error creating assignment', 'error'); } finally { showLoading(false); }
+        };
+        window.returnAssignment = (id) => { document.getElementById('returnAssignmentId').value = id; document.getElementById('returnDate').valueAsDate = new Date(); openModal('returnModal'); };
+        window.processReturn = async () => {
+            const id = document.getElementById('returnAssignmentId').value;
+            const assignment = allAssignments.find(a => a.id === id);
+            if(!assignment) return;
+            showLoading(true);
+            try {
+                await updateDoc(doc(db, "assignments", id), { status: 'returned', returnDate: document.getElementById('returnDate').value, returnCondition: document.getElementById('returnCondition').value, returnNotes: document.getElementById('returnNotes').value });
+                await updateDoc(doc(db, "inventory", assignment.assetId), { status: 'available', assignedTo: null });
+                showToast('Return processed successfully', 'success');
+                closeModal('returnModal');
+                await loadData();
+            } catch(e) { showToast('Error processing return', 'error'); } finally { showLoading(false); }
+        };
+        window.extendAssignment = (id) => { const a = allAssignments.find(a => a.id === id); if(a){ document.getElementById('extendAssignmentId').value = id; document.getElementById('currentReturnDate').value = a.expectedReturnDate || 'Not set'; openModal('extendModal'); } };
+        window.extend = async () => {
+            const id = document.getElementById('extendAssignmentId').value;
+            const newDate = document.getElementById('newReturnDate').value;
+            if(!newDate) { showToast('Please select new return date', 'error'); return; }
+            showLoading(true);
+            try {
+                await updateDoc(doc(db, "assignments", id), { expectedReturnDate: newDate, extendedReason: document.getElementById('extendReason').value });
+                showToast('Assignment extended successfully', 'success');
+                closeModal('extendModal');
+                await loadData();
+            } catch(e) { showToast('Error extending assignment', 'error'); } finally { showLoading(false); }
+        };
+        window.openFilterModal = () => openModal('filterModal');
+        window.applyFilters = () => { currentFilters.status = document.getElementById('filterStatus').value; currentFilters.department = document.getElementById('filterDepartment').value; currentPage=1; closeModal('filterModal'); applyFiltersAndRender(); };
+        window.clearFilters = () => { document.getElementById('filterStatus').value=''; document.getElementById('filterDepartment').value=''; currentFilters={status:'',department:''}; currentPage=1; closeModal('filterModal'); applyFiltersAndRender(); showToast('Filters cleared','info'); };
+        window.exportAssignments = () => { const dataStr=JSON.stringify(filteredAssignments,null,2); const blob=new Blob([dataStr],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=`assignments_export_${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(url); showToast('Export complete','success'); };
+        function openModal(id){ document.getElementById(id).classList.add('active'); }
+        window.closeModal = (id) => { document.getElementById(id).classList.remove('active'); };
+        document.getElementById('searchInput').addEventListener('input',(e)=>{ const term=e.target.value.toLowerCase(); if(!term){ applyFiltersAndRender(); return; } filteredAssignments=allAssignments.filter(a=> getAssetName(a.assetId).toLowerCase().includes(term) || getEmployeeName(a.employeeId).toLowerCase().includes(term)); currentPage=1; renderTable(); renderPagination(); });
+        document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>filterByStatus(btn.dataset.status)));
+        document.getElementById('logoutBtn').addEventListener('click',async()=>{ await signOut(auth); window.location.href='index.html'; });
+onAuthStateChanged(auth, async (user) => {
+    if (user) {
+        const userDoc = await getDoc(doc(db, "users", user.uid));
+        const userData = userDoc.data();
+        
+        if (userData?.role === 'admin') {
+            document.getElementById('userName').textContent = userData.name || user.email.split('@')[0];
+            loadData();
+        } else {
+            window.location.href = 'dashboard-user.html';
+        }
+    } else {
+        window.location.href = 'index.html';
+    }
+});        window.onclick=(e)=>{ if(e.target.classList.contains('modal')) e.target.classList.remove('active'); };
+        window.returnAssignment = window.returnAssignment;
+        window.extendAssignment = window.extendAssignment;
+        window.extend = window.extend;
+    </script>
+</body>
+</html>

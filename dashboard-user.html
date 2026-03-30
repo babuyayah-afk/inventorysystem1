@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard | ABC Inventory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --border: #e5e7eb;
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+            color: var(--dark);
+        }
+
+        .user-dashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 20px 32px;
+            border-radius: 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .logo i {
+            color: var(--primary);
+            margin-right: 8px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        /* Welcome Card */
+        .welcome-card {
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            color: white;
+            padding: 40px;
+            border-radius: 24px;
+            margin-bottom: 32px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .welcome-card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .welcome-card p {
+            opacity: 0.9;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-card .number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        /* My Assets Section */
+        .my-assets {
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 32px;
+        }
+
+        .my-assets h3 {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .assets-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .assets-table th,
+        .assets-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .assets-table th {
+            font-weight: 600;
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fed7aa;
+            color: #92400e;
+        }
+
+        /* Request Support Section */
+        .support-section {
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .support-section h3 {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .support-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .support-form textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            font-family: 'Inter', sans-serif;
+            resize: vertical;
+        }
+
+        .support-form textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+
+        .submit-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            width: fit-content;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow-lg);
+            border-left: 4px solid;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.info { border-left-color: var(--primary); }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .user-dashboard {
+                padding: 16px;
+            }
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .welcome-card {
+                padding: 24px;
+            }
+            .welcome-card h2 {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="user-dashboard">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <h1><i class="fas fa-boxes"></i> ABC Inventory</h1>
+            </div>
+            <div class="user-info">
+                <span class="user-name" id="userName">Loading...</span>
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Welcome Card -->
+        <div class="welcome-card">
+            <h2>Welcome, <span id="welcomeName">User</span>!</h2>
+            <p>View your assigned assets and submit support requests</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3><i class="fas fa-laptop"></i> My Assets</h3>
+                <div class="number" id="myAssetsCount">0</div>
+                <p style="margin-top: 8px; font-size: 0.85rem; color: var(--gray);">Currently assigned to you</p>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-tools"></i> Active Requests</h3>
+                <div class="number" id="activeRequests">0</div>
+                <p style="margin-top: 8px; font-size: 0.85rem; color: var(--gray);">Support requests in progress</p>
+            </div>
+        </div>
+
+        <!-- My Assets Section -->
+        <div class="my-assets">
+            <h3><i class="fas fa-laptop-code"></i> My Assigned Assets</h3>
+            <div class="table-responsive">
+                <table class="assets-table">
+                    <thead>
+                        <tr>
+                            <th>Asset Tag</th>
+                            <th>Model</th>
+                            <th>Category</th>
+                            <th>Assigned Date</th>
+                            <th>Status</th>
+                        </thead>
+                    <tbody id="assetsTableBody">
+                        <tr><td colspan="5" style="text-align:center; padding: 40px;">Loading your assets...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Request Support Section -->
+        <div class="support-section">
+            <h3><i class="fas fa-headset"></i> Request IT Support</h3>
+            <div class="support-form">
+                <textarea id="supportMessage" rows="3" placeholder="Describe the issue you're experiencing with your equipment..."></textarea>
+                <button class="submit-btn" id="submitSupportBtn">
+                    <i class="fas fa-paper-plane"></i> Submit Request
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;"><div class="spinner"></div></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+        import { getFirestore, collection, getDocs, query, where, addDoc, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBFd--yRf50TNASo0RMQGKU1-toVxIdMR0",
+            authDomain: "abc-technologies-ict-inventory.firebaseapp.com",
+            projectId: "abc-technologies-ict-inventory",
+            storageBucket: "abc-technologies-ict-inventory.firebasestorage.app",
+            messagingSenderId: "1084679914399",
+            appId: "1:1084679914399:web:967609dd526581109673aa"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUserId = null;
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+        }
+
+        async function loadUserData(userId, userName) {
+            showLoading(true);
+            try {
+                // Get user's active assignments from assignments collection
+                const assignmentsQuery = query(
+                    collection(db, "assignments"),
+                    where("employeeId", "==", userId),
+                    where("status", "==", "active")
+                );
+                const assignmentsSnap = await getDocs(assignmentsQuery);
+                
+                const assets = [];
+                for (const assignmentDoc of assignmentsSnap.docs) {
+                    const assignment = assignmentDoc.data();
+                    // Get asset details from inventory
+                    const assetDoc = await getDoc(doc(db, "inventory", assignment.assetId));
+                    if (assetDoc.exists()) {
+                        assets.push({
+                            id: assetDoc.id,
+                            ...assetDoc.data(),
+                            assignedDate: assignment.assignedDate
+                        });
+                    }
+                }
+                
+                // Update stats
+                document.getElementById('myAssetsCount').textContent = assets.length;
+                
+                // Render assets table
+                const tbody = document.getElementById('assetsTableBody');
+                if (assets.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="5" style="text-align:center; padding: 40px;">
+                                <i class="fas fa-box-open" style="font-size: 48px; opacity: 0.5; margin-bottom: 12px; display: block;"></i>
+                                No assets assigned to you
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    tbody.innerHTML = assets.map(asset => `
+                        <tr>
+                            <td><strong>${asset.assetTag || '-'}</strong></td>
+                            <td>${asset.model || '-'}</td>
+                            <td>${asset.category ? asset.category.toUpperCase() : '-'}</td>
+                            <td>${asset.assignedDate || '-'}</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                        </tr>
+                    `).join('');
+                }
+                
+                // Get user's support requests
+                const requestsQuery = query(
+                    collection(db, "support_requests"),
+                    where("userId", "==", userId),
+                    where("status", "!=", "resolved")
+                );
+                const requestsSnap = await getDocs(requestsQuery);
+                document.getElementById('activeRequests').textContent = requestsSnap.size;
+                
+            } catch (error) {
+                console.error('Error loading user data:', error);
+                showToast('Error loading your data', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Submit support request
+        document.getElementById('submitSupportBtn').addEventListener('click', async () => {
+            const message = document.getElementById('supportMessage').value.trim();
+            
+            if (!message) {
+                showToast('Please describe your issue', 'error');
+                return;
+            }
+            
+            if (!currentUserId) {
+                showToast('Please log in again', 'error');
+                return;
+            }
+            
+            showLoading(true);
+            try {
+                const userDoc = await getDoc(doc(db, "users", currentUserId));
+                const userData = userDoc.data();
+                
+                await addDoc(collection(db, "support_requests"), {
+                    userId: currentUserId,
+                    userName: userData?.name || 'User',
+                    message: message,
+                    status: 'pending',
+                    createdAt: new Date().toISOString()
+                });
+                
+                document.getElementById('supportMessage').value = '';
+                showToast('Support request submitted successfully!', 'success');
+                
+                // Refresh active requests count
+                const requestsQuery = query(
+                    collection(db, "support_requests"),
+                    where("userId", "==", currentUserId),
+                    where("status", "!=", "resolved")
+                );
+                const requestsSnap = await getDocs(requestsQuery);
+                document.getElementById('activeRequests').textContent = requestsSnap.size;
+                
+            } catch (error) {
+                console.error('Error submitting request:', error);
+                showToast('Error submitting request', 'error');
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        // Auth state and role check
+        onAuthStateChanged(auth, async (user) => {
+            console.log("User Dashboard - Auth state:", user?.email);
+            
+            if (user) {
+                try {
+                    // Get user document to check role
+                    const userDocRef = doc(db, "users", user.uid);
+                    const userDoc = await getDoc(userDocRef);
+                    const userData = userDoc.data();
+                    
+                    console.log("User role:", userData?.role);
+                    
+                    // If user is admin, redirect to admin dashboard
+                    if (userData?.role === 'admin') {
+                        console.log("Admin user - redirecting to admin dashboard");
+                        window.location.href = 'home.html';
+                        return;
+                    }
+                    
+                    // Regular user - show user dashboard
+                    currentUserId = user.uid;
+                    const displayName = userData?.name || user.displayName || user.email.split('@')[0];
+                    document.getElementById('userName').textContent = displayName;
+                    document.getElementById('welcomeName').textContent = displayName;
+                    
+                    await loadUserData(user.uid, displayName);
+                    
+                } catch (error) {
+                    console.error('Error checking user role:', error);
+                    window.location.href = 'index.html';
+                }
+            } else {
+                console.log("No user logged in - redirecting to login");
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+                showToast('Logged out successfully', 'success');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } catch (error) {
+                showToast('Error logging out', 'error');
+            }
+        });
+    </script>
+</body>
+</html>
